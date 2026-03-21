@@ -33,8 +33,7 @@ struct WorkBoundTimelineProvider: TimelineProvider {
         let state = loadAppState()
         let entry = WorkBoundWidgetEntry(date: now, state: state)
         let interval: TimeInterval = state?.activeSession != nil ? 60 : 3600
-        let next = now.addingTimeInterval(interval)
-        completion(Timeline(entries: [entry], policy: .after(next)))
+        completion(Timeline(entries: [entry], policy: .after(now.addingTimeInterval(interval))))
     }
 
     private func loadAppState() -> AppState? {
@@ -55,7 +54,7 @@ struct WorkBoundStatusWidget: Widget {
             WorkBoundStatusWidgetView(entry: entry)
         }
         .configurationDisplayName("WorkBound")
-        .description("Time remaining in your 8-hour workday.")
+        .description("Workday timer on your home screen.")
         .supportedFamilies([.systemSmall, .systemMedium, .systemLarge])
     }
 }
@@ -83,263 +82,137 @@ struct WorkBoundStatusWidgetView: View {
         }
     }
 
-    // MARK: - Small
+    private var lavenderBG: some View {
+        LinearGradient(
+            colors: [WorkBoundAppearance.lavender, WorkBoundAppearance.lavenderDeep],
+            startPoint: .topLeading,
+            endPoint: .bottomTrailing
+        )
+    }
+
+    // MARK: Small — black disc + white type
 
     private var smallLayout: some View {
-        VStack(alignment: .leading, spacing: 6) {
-            HStack {
-                Image(systemName: "sparkles")
-                    .foregroundStyle(WorkBoundAppearance.accentDeep)
-                Text("WorkBound")
-                    .font(.system(.caption, design: .rounded).weight(.semibold))
-                Spacer(minLength: 0)
-            }
-            .foregroundStyle(WorkBoundAppearance.textSecondary)
-            if let session = entry.state?.activeSession {
-                if entry.date > session.plannedEndDate {
-                    Text("Overtime")
-                        .font(.system(.title3, design: .rounded).weight(.semibold))
-                        .foregroundStyle(WorkBoundAppearance.overtime)
-                    Text(Self.formatHM(entry.date.timeIntervalSince(session.plannedEndDate)) + " over")
-                        .font(.caption2)
-                        .foregroundStyle(WorkBoundAppearance.liveTextSecondary)
-                } else {
-                    Text(session.plannedEndDate, style: .timer)
-                        .font(.system(.title2, design: .rounded).weight(.semibold))
-                        .foregroundStyle(
-                            LinearGradient(
-                                colors: [WorkBoundAppearance.accentDeep, WorkBoundAppearance.accent],
-                                startPoint: .leading,
-                                endPoint: .trailing
-                            )
-                        )
-                        .monospacedDigit()
-                    Text("Time left")
-                        .font(.system(.caption2, design: .rounded))
-                        .foregroundStyle(WorkBoundAppearance.textSecondary)
-                }
-            } else {
-                Text("No session")
-                    .font(.system(.title3, design: .rounded).weight(.semibold))
-                    .foregroundStyle(WorkBoundAppearance.textSecondary)
-                Text("Open app to start")
-                    .font(.system(.caption2, design: .rounded))
-                    .foregroundStyle(WorkBoundAppearance.textSecondary)
-            }
+        VStack(alignment: .leading, spacing: 8) {
+            Text("WORKBOUND")
+                .font(.system(size: 10, weight: .heavy, design: .default))
+                .tracking(1)
+                .foregroundStyle(WorkBoundAppearance.textOnLavender)
+            Spacer(minLength: 0)
+            timerDisc(diameter: 108, showsLabel: true)
+            Spacer(minLength: 0)
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .containerBackground(for: .widget) {
-            LinearGradient(
-                colors: [WorkBoundAppearance.backgroundTop, WorkBoundAppearance.accent.opacity(0.35)],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
-        }
+        .padding(12)
+        .containerBackground(for: .widget) { lavenderBG }
     }
 
-    // MARK: - Medium (wider timer)
+    // MARK: Medium
 
     private var mediumLayout: some View {
-        HStack(alignment: .center, spacing: 16) {
-            VStack(alignment: .leading, spacing: 8) {
-                HStack {
-                    Image(systemName: "sparkles")
-                        .foregroundStyle(WorkBoundAppearance.accentDeep)
-                    Text("WorkBound")
-                        .font(.system(.caption, design: .rounded).weight(.bold))
+        HStack(spacing: 16) {
+            timerDisc(diameter: 120, showsLabel: true)
+            VStack(alignment: .leading, spacing: 6) {
+                Text("WORKBOUND")
+                    .font(.system(size: 11, weight: .heavy, design: .default))
+                    .tracking(1.2)
+                    .foregroundStyle(WorkBoundAppearance.textOnLavender)
+                if let name = entry.state?.workplace?.name, !name.isEmpty {
+                    Text(name)
+                        .font(.system(.caption, design: .default).weight(.bold))
+                        .foregroundStyle(WorkBoundAppearance.textOnLavender)
+                        .lineLimit(2)
                 }
-                .foregroundStyle(WorkBoundAppearance.textSecondary)
-
-                if let session = entry.state?.activeSession {
-                    if entry.date > session.plannedEndDate {
-                        Text("Overtime")
-                            .font(.system(.title, design: .rounded).weight(.bold))
-                            .foregroundStyle(WorkBoundAppearance.overtime)
-                        Text(Self.formatHM(entry.date.timeIntervalSince(session.plannedEndDate)) + " over")
-                            .font(.system(.subheadline, design: .rounded).weight(.medium))
-                            .foregroundStyle(WorkBoundAppearance.liveTextSecondary)
-                    } else {
-                        Text(session.plannedEndDate, style: .timer)
-                            .font(.system(size: 36, weight: .bold, design: .rounded))
-                            .foregroundStyle(WorkBoundAppearance.liveTextPrimary)
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.35)
-                        Text("left today")
-                            .font(.system(.caption, design: .rounded).weight(.medium))
-                            .foregroundStyle(WorkBoundAppearance.textSecondary)
-                    }
-                } else {
-                    Text("No session")
-                        .font(.system(.title2, design: .rounded).weight(.bold))
-                        .foregroundStyle(WorkBoundAppearance.textSecondary)
+                if let s = entry.state?.activeSession {
+                    Text("Leave \(s.plannedEndDate, style: .time)")
+                        .font(.system(.caption2, design: .default).weight(.heavy))
+                        .foregroundStyle(WorkBoundAppearance.textMutedOnLavender)
                 }
             }
-            .frame(maxWidth: .infinity, alignment: .leading)
-
-            if let session = entry.state?.activeSession {
-                VStack(alignment: .trailing, spacing: 6) {
-                    Text("Leave")
-                        .font(.system(.caption2, design: .rounded).weight(.semibold))
-                        .foregroundStyle(WorkBoundAppearance.textSecondary)
-                    Text(session.plannedEndDate, style: .time)
-                        .font(.system(.title2, design: .rounded).weight(.bold))
-                        .foregroundStyle(WorkBoundAppearance.accentDeep)
-                    if let name = entry.state?.workplace?.name, !name.isEmpty {
-                        Text(name)
-                            .font(.system(.caption2, design: .rounded))
-                            .foregroundStyle(WorkBoundAppearance.textSecondary)
-                            .lineLimit(2)
-                            .multilineTextAlignment(.trailing)
-                    }
-                }
-            }
+            Spacer(minLength: 0)
         }
-        .padding(.vertical, 4)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .center)
-        .containerBackground(for: .widget) {
-            ZStack {
-                LinearGradient(
-                    colors: [WorkBoundAppearance.backgroundTop, WorkBoundAppearance.accent.opacity(0.28)],
-                    startPoint: .topLeading,
-                    endPoint: .bottomTrailing
-                )
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(WorkBoundAppearance.liveSurface.opacity(0.5))
-                    .padding(4)
-            }
-        }
+        .padding(14)
+        .containerBackground(for: .widget) { lavenderBG }
     }
 
-    // MARK: - Large (hero timer)
+    // MARK: Large — hero disc + weekly bars
 
     private var largeLayout: some View {
-        VStack(alignment: .leading, spacing: 0) {
-            HStack(spacing: 8) {
-                Image(systemName: "heart.fill")
-                    .font(.headline)
-                    .foregroundStyle(WorkBoundAppearance.accentDeep)
-                Text("WorkBound")
-                    .font(.system(.subheadline, design: .rounded).weight(.bold))
-                    .foregroundStyle(WorkBoundAppearance.liveTextPrimary)
-                Spacer()
-            }
-            .padding(.bottom, 12)
+        VStack(alignment: .leading, spacing: 14) {
+            Text("WORKBOUND")
+                .font(.system(size: 13, weight: .heavy, design: .default))
+                .tracking(2)
+                .foregroundStyle(WorkBoundAppearance.textOnLavender)
 
-            if let session = entry.state?.activeSession {
-                Spacer(minLength: 8)
+            timerDisc(diameter: 200, showsLabel: true)
+                .frame(maxWidth: .infinity)
 
-                VStack(spacing: 14) {
-                    if entry.date > session.plannedEndDate {
-                        Text("Overtime")
-                            .font(.system(.title2, design: .rounded).weight(.bold))
-                            .foregroundStyle(WorkBoundAppearance.liveOvertimeText)
-                        Text(Self.formatHM(entry.date.timeIntervalSince(session.plannedEndDate)))
-                            .font(.system(size: 56, weight: .heavy, design: .rounded))
-                            .foregroundStyle(WorkBoundAppearance.liveTextPrimary)
-                            .minimumScaleFactor(0.25)
-                            .lineLimit(1)
-                        Text("past your goal")
-                            .font(.system(.subheadline, design: .rounded).weight(.medium))
-                            .foregroundStyle(WorkBoundAppearance.liveTextSecondary)
-                    } else {
-                        Text("Time remaining")
-                            .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                            .foregroundStyle(WorkBoundAppearance.liveTextSecondary)
-
-                        Text(session.plannedEndDate, style: .timer)
-                            .font(.system(size: 64, weight: .heavy, design: .rounded))
-                            .foregroundStyle(
-                                LinearGradient(
-                                    colors: [
-                                        WorkBoundAppearance.liveTextPrimary,
-                                        WorkBoundAppearance.accentDeep
-                                    ],
-                                    startPoint: .leading,
-                                    endPoint: .trailing
-                                )
-                            )
-                            .monospacedDigit()
-                            .lineLimit(1)
-                            .minimumScaleFactor(0.2)
-
-                        HStack(spacing: 8) {
-                            Image(systemName: "arrow.right.circle.fill")
-                                .font(.title3)
-                                .foregroundStyle(WorkBoundAppearance.accentDeep)
-                            VStack(alignment: .leading, spacing: 2) {
-                                Text("Leave by")
-                                    .font(.system(.caption, design: .rounded).weight(.medium))
-                                    .foregroundStyle(WorkBoundAppearance.liveTextSecondary)
-                                Text(session.plannedEndDate, style: .time)
-                                    .font(.system(.title3, design: .rounded).weight(.bold))
-                                    .foregroundStyle(WorkBoundAppearance.liveTextPrimary)
-                            }
-                        }
-                        .padding(.top, 4)
-
-                        if let name = entry.state?.workplace?.name, !name.isEmpty {
-                            Text(name)
-                                .font(.system(.footnote, design: .rounded).weight(.medium))
-                                .foregroundStyle(WorkBoundAppearance.textSecondary)
-                                .padding(.top, 6)
-                        }
+            VStack(alignment: .leading, spacing: 10) {
+                Text("THIS WEEK")
+                    .font(.system(size: 11, weight: .heavy, design: .default))
+                    .tracking(1.2)
+                    .foregroundStyle(Color.white.opacity(0.95))
+                HStack(alignment: .bottom, spacing: 8) {
+                    let heights: [CGFloat] = [0.35, 0.55, 0.42, 0.92, 0.5, 0.68, 0.48]
+                    ForEach(0..<7, id: \.self) { i in
+                        RoundedRectangle(cornerRadius: 6, style: .continuous)
+                            .fill(i % 2 == 0 ? WorkBoundAppearance.purpleBarLight : WorkBoundAppearance.purpleBarDark)
+                            .frame(width: 22, height: 56 * heights[i])
                     }
                 }
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 22)
-                .padding(.horizontal, 18)
-                .background {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(
-                            LinearGradient(
-                                colors: [
-                                    WorkBoundAppearance.liveSurface,
-                                    WorkBoundAppearance.liveSurfaceStrong
-                                ],
-                                startPoint: .topLeading,
-                                endPoint: .bottomTrailing
-                            )
-                        )
-                }
-                .overlay {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .stroke(WorkBoundAppearance.accentDeep.opacity(0.2), lineWidth: 1.5)
-                }
-
-                Spacer(minLength: 8)
-            } else {
-                Spacer()
-                VStack(spacing: 10) {
-                    Image(systemName: "cup.and.saucer.fill")
-                        .font(.system(size: 40))
-                        .foregroundStyle(WorkBoundAppearance.accentDeep.opacity(0.8))
-                    Text("No session yet")
-                        .font(.system(.title2, design: .rounded).weight(.bold))
-                        .foregroundStyle(WorkBoundAppearance.liveTextPrimary)
-                    Text("Open WorkBound to start")
-                        .font(.system(.subheadline, design: .rounded))
-                        .foregroundStyle(WorkBoundAppearance.liveTextSecondary)
-                }
-                .frame(maxWidth: .infinity)
-                .padding(24)
-                .background {
-                    RoundedRectangle(cornerRadius: 28, style: .continuous)
-                        .fill(WorkBoundAppearance.liveSurface)
-                }
-                Spacer()
+            }
+            .padding(14)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(WorkBoundAppearance.surfaceBlack)
             }
         }
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .containerBackground(for: .widget) {
-            LinearGradient(
-                colors: [
-                    WorkBoundAppearance.backgroundTop,
-                    WorkBoundAppearance.accent.opacity(0.4)
-                ],
-                startPoint: .topLeading,
-                endPoint: .bottomTrailing
-            )
+        .padding(16)
+        .containerBackground(for: .widget) { lavenderBG }
+    }
+
+    @ViewBuilder
+    private func timerDisc(diameter: CGFloat, showsLabel: Bool) -> some View {
+        let session = entry.state?.activeSession
+        ZStack {
+            Circle()
+                .fill(WorkBoundAppearance.surfaceBlack)
+                .frame(width: diameter, height: diameter)
+                .shadow(color: Color.black.opacity(0.2), radius: 10, y: 6)
+
+            if let session {
+                if entry.date > session.plannedEndDate {
+                    VStack(spacing: 4) {
+                        Text("OT")
+                            .font(.system(size: 11, weight: .heavy, design: .default))
+                            .foregroundStyle(WorkBoundAppearance.liveOvertimeText)
+                        Text(Self.formatHM(entry.date.timeIntervalSince(session.plannedEndDate)))
+                            .font(.system(size: diameter * 0.14, weight: .heavy, design: .default))
+                            .foregroundStyle(WorkBoundAppearance.liveOvertimeText)
+                            .minimumScaleFactor(0.4)
+                    }
+                } else {
+                    VStack(spacing: 6) {
+                        if showsLabel {
+                            Text("WORKDAY")
+                                .font(.system(size: max(9, diameter * 0.06), weight: .heavy, design: .default))
+                                .tracking(1.5)
+                                .foregroundStyle(Color.white.opacity(0.55))
+                        }
+                        Text(session.plannedEndDate, style: .timer)
+                            .font(.system(size: diameter * 0.2, weight: .heavy, design: .default))
+                            .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                            .monospacedDigit()
+                            .minimumScaleFactor(0.35)
+                            .lineLimit(1)
+                    }
+                    .padding(diameter * 0.08)
+                }
+            } else {
+                Text("READY")
+                    .font(.system(size: diameter * 0.12, weight: .heavy, design: .default))
+                    .foregroundStyle(Color.white.opacity(0.4))
+            }
         }
     }
 }
@@ -348,22 +221,4 @@ struct WorkBoundStatusWidgetView: View {
     WorkBoundStatusWidget()
 } timeline: {
     WorkBoundWidgetEntry(date: .now, state: nil)
-}
-
-#Preview(as: .systemLarge) {
-    WorkBoundStatusWidget()
-} timeline: {
-    WorkBoundWidgetEntry(
-        date: .now,
-        state: AppState(
-            workplace: Workplace(latitude: 0, longitude: 0, radius: 100, name: "Studio"),
-            activeSession: WorkSession(
-                id: UUID(),
-                startDate: Date(),
-                plannedEndDate: Date().addingTimeInterval(2 * 3600 + 14 * 60),
-                source: .manual,
-                endDate: nil
-            )
-        )
-    )
 }

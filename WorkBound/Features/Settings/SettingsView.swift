@@ -15,16 +15,16 @@ struct SettingsView: View {
                         LabeledContent("Authorization") {
                             Text(locationAuthLabel)
                                 .foregroundStyle(CuteTheme.textSecondary)
-                                .font(.system(.subheadline, design: .rounded))
+                                .font(.system(.subheadline, design: .default).weight(.medium))
                         }
                         Button("Request location access") {
                             appModel.locationManager.requestWhenInUse()
                             appModel.locationManager.requestAlwaysIfNeeded()
                         }
-                        .font(.system(.body, design: .rounded).weight(.medium))
+                        .font(.system(.body, design: .default).weight(.semibold))
                         if let err = appModel.locationManager.lastError {
                             Text(err)
-                                .font(.system(.caption, design: .rounded))
+                                .font(.system(.caption, design: .default))
                                 .foregroundStyle(CuteTheme.overtime)
                         }
                     }
@@ -32,14 +32,14 @@ struct SettingsView: View {
                         LabeledContent("Status") {
                             Text(notificationAuthLabel)
                                 .foregroundStyle(CuteTheme.textSecondary)
-                                .font(.system(.subheadline, design: .rounded))
+                                .font(.system(.subheadline, design: .default).weight(.medium))
                         }
                         Button("Enable notifications") {
                             Task {
                                 _ = await appModel.notificationManager.requestAuthorization()
                             }
                         }
-                        .font(.system(.body, design: .rounded).weight(.medium))
+                        .font(.system(.body, design: .default).weight(.semibold))
                         Toggle("When session starts", isOn: $settings.notifyOnSessionStart)
                         Toggle("30 minutes before end", isOn: $settings.notify30MinBefore)
                         Toggle("10 minutes before end", isOn: $settings.notify10MinBefore)
@@ -53,23 +53,23 @@ struct SettingsView: View {
                     }
                     Section {
                         Text("Background geofencing works best with “Always” location access. You can still use manual start if you prefer “When In Use” only.")
-                            .font(.system(.footnote, design: .rounded))
+                            .font(.system(.footnote, design: .default))
                             .foregroundStyle(CuteTheme.textSecondary)
                     }
                 }
                 .scrollContentBackground(.hidden)
                 .tint(CuteTheme.accentDeep)
             }
-            .navigationTitle("Settings")
+            .navigationTitle("SETTINGS")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(CuteTheme.accentMuted.opacity(0.5), for: .navigationBar)
+            .toolbarBackground(CuteTheme.accentMuted.opacity(0.6), for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") {
+                    Button("DONE") {
                         dismiss()
                     }
-                    .font(.system(.body, design: .rounded).weight(.semibold))
-                    .foregroundStyle(CuteTheme.accentDeep)
+                    .font(.system(.body, design: .default).weight(.heavy))
+                    .foregroundStyle(CuteTheme.textPrimary)
                 }
             }
             .onAppear {

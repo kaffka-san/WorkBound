@@ -1,18 +1,18 @@
 import SwiftUI
 import WorkBoundShared
 
-/// Soft pink “cute” styling for the main app (colors also in `WorkBoundAppearance`).
+/// High-contrast “task timer” styling: lavender canvas, black / white blocks.
 enum CuteTheme {
-    static let backgroundTop = WorkBoundAppearance.backgroundTop
-    static let backgroundBottom = Color(red: 1.0, green: 0.93, blue: 0.96)
-    static let accent = WorkBoundAppearance.accent
-    static let accentMuted = Color(red: 0.99, green: 0.88, blue: 0.92)
-    static let accentDeep = WorkBoundAppearance.accentDeep
-    static let textPrimary = Color(red: 0.42, green: 0.30, blue: 0.36)
-    static let textSecondary = WorkBoundAppearance.textSecondary
-    static let cardBackground = Color(red: 1.0, green: 0.99, blue: 0.995)
+    static let backgroundTop = WorkBoundAppearance.lavender
+    static let backgroundBottom = WorkBoundAppearance.lavenderDeep
+    static let accent = WorkBoundAppearance.purpleAccent
+    static let accentMuted = WorkBoundAppearance.lavenderDeep
+    static let accentDeep = WorkBoundAppearance.surfaceBlack
+    static let textPrimary = WorkBoundAppearance.textOnLavender
+    static let textSecondary = WorkBoundAppearance.textMutedOnLavender
+    static let cardBackground = WorkBoundAppearance.surfaceWhite
     static let overtime = WorkBoundAppearance.overtime
-    static let heartAccent = Color(red: 0.95, green: 0.55, blue: 0.70)
+    static let heartAccent = WorkBoundAppearance.purpleAccent
 
     static let backgroundGradient = LinearGradient(
         colors: [backgroundTop, backgroundBottom],
@@ -33,16 +33,16 @@ struct CuteCard<Content: View>: View {
 
     var body: some View {
         content()
-            .padding(18)
+            .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
                     .fill(CuteTheme.cardBackground)
-                    .shadow(color: CuteTheme.accent.opacity(0.35), radius: 12, x: 0, y: 6)
+                    .shadow(color: Color.black.opacity(0.08), radius: 16, x: 0, y: 8)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
-                    .stroke(CuteTheme.accent.opacity(0.25), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .stroke(Color.black.opacity(0.06), lineWidth: 1)
             }
     }
 }
@@ -50,40 +50,35 @@ struct CuteCard<Content: View>: View {
 struct CutePrimaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.headline, design: .rounded).weight(.semibold))
-            .foregroundStyle(.white)
-            .padding(.vertical, 16)
+            .font(.system(.headline, design: .default).weight(.heavy))
+            .textCase(.uppercase)
+            .foregroundStyle(Color.white)
+            .padding(.vertical, 18)
             .frame(maxWidth: .infinity)
             .background {
-                RoundedRectangle(cornerRadius: 20, style: .continuous)
-                    .fill(
-                        LinearGradient(
-                            colors: [CuteTheme.accent, CuteTheme.accentDeep],
-                            startPoint: .topLeading,
-                            endPoint: .bottomTrailing
-                        )
-                    )
-                    .shadow(color: CuteTheme.accentDeep.opacity(0.35), radius: 8, y: 4)
+                RoundedRectangle(cornerRadius: 24, style: .continuous)
+                    .fill(CuteTheme.accentDeep)
             }
-            .scaleEffect(configuration.isPressed ? 0.97 : 1)
-            .animation(.easeOut(duration: 0.15), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed ? 0.98 : 1)
+            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
     }
 }
 
 struct CuteSecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.subheadline, design: .rounded).weight(.semibold))
+            .font(.system(.subheadline, design: .default).weight(.heavy))
+            .textCase(.uppercase)
             .foregroundStyle(CuteTheme.accentDeep)
-            .padding(.vertical, 14)
+            .padding(.vertical, 16)
             .frame(maxWidth: .infinity)
             .background {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .fill(CuteTheme.accentMuted.opacity(0.6))
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .fill(Color.white)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 18, style: .continuous)
-                    .stroke(CuteTheme.accent.opacity(0.45), lineWidth: 1.5)
+                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                    .stroke(Color.black.opacity(0.9), lineWidth: 2)
             }
             .scaleEffect(configuration.isPressed ? 0.98 : 1)
     }
@@ -92,17 +87,17 @@ struct CuteSecondaryButtonStyle: ButtonStyle {
 struct CuteSoftButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .font(.system(.subheadline, design: .rounded).weight(.medium))
-            .foregroundStyle(CuteTheme.textSecondary)
-            .padding(.vertical, 12)
+            .font(.system(.subheadline, design: .default).weight(.bold))
+            .foregroundStyle(CuteTheme.overtime)
+            .padding(.vertical, 14)
             .frame(maxWidth: .infinity)
             .background {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .fill(Color.white.opacity(0.7))
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .fill(Color.white)
             }
             .overlay {
-                RoundedRectangle(cornerRadius: 16, style: .continuous)
-                    .stroke(CuteTheme.accent.opacity(0.2), lineWidth: 1)
+                RoundedRectangle(cornerRadius: 20, style: .continuous)
+                    .stroke(CuteTheme.overtime.opacity(0.5), lineWidth: 1.5)
             }
     }
 }

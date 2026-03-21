@@ -25,18 +25,19 @@ struct WorkplaceSetupView: View {
                     formSection
                 }
             }
-            .navigationTitle("Workplace")
+            .navigationTitle("WORKPLACE")
             .navigationBarTitleDisplayMode(.inline)
-            .toolbarBackground(CuteTheme.accentMuted.opacity(0.5), for: .navigationBar)
+            .toolbarBackground(CuteTheme.accentMuted.opacity(0.6), for: .navigationBar)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("CANCEL") { dismiss() }
+                        .font(.system(.body, design: .default).weight(.heavy))
                         .foregroundStyle(CuteTheme.textSecondary)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save") { save() }
-                        .font(.system(.body, design: .rounded).weight(.semibold))
-                        .foregroundStyle(CuteTheme.accentDeep)
+                    Button("SAVE") { save() }
+                        .font(.system(.body, design: .default).weight(.heavy))
+                        .foregroundStyle(CuteTheme.textPrimary)
                 }
             }
             .onAppear {
@@ -60,8 +61,8 @@ struct WorkplaceSetupView: View {
                     Image(systemName: "mappin.circle.fill")
                         .font(.title)
                         .symbolRenderingMode(.palette)
-                        .foregroundStyle(.white, CuteTheme.accentDeep, CuteTheme.accent)
-                        .shadow(color: CuteTheme.accentDeep.opacity(0.4), radius: 4, y: 2)
+                        .foregroundStyle(.white, CuteTheme.accentDeep, WorkBoundAppearance.purpleAccent)
+                        .shadow(color: Color.black.opacity(0.25), radius: 4, y: 2)
                 }
             }
             .mapStyle(.standard)
@@ -73,65 +74,58 @@ struct WorkplaceSetupView: View {
                 HStack(spacing: 10) {
                     TextField("Search address or place", text: $searchText)
                         .textFieldStyle(.plain)
-                        .padding(12)
+                        .padding(14)
                         .background {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .fill(CuteTheme.cardBackground)
-                                .shadow(color: CuteTheme.accent.opacity(0.2), radius: 6, y: 2)
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .fill(Color.white)
                         }
                         .overlay {
-                            RoundedRectangle(cornerRadius: 16, style: .continuous)
-                                .stroke(CuteTheme.accent.opacity(0.35), lineWidth: 1)
+                            RoundedRectangle(cornerRadius: 20, style: .continuous)
+                                .stroke(Color.black.opacity(0.12), lineWidth: 1)
                         }
                         .submitLabel(.search)
                         .onSubmit { runSearch() }
-                    Button("Search", action: runSearch)
-                        .font(.system(.subheadline, design: .rounded).weight(.semibold))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 12)
+                    Button("GO", action: runSearch)
+                        .font(.system(.subheadline, design: .default).weight(.heavy))
+                        .foregroundStyle(Color.white)
+                        .padding(.horizontal, 18)
+                        .padding(.vertical, 14)
                         .background {
                             Capsule()
-                                .fill(
-                                    LinearGradient(
-                                        colors: [CuteTheme.accent, CuteTheme.accentDeep],
-                                        startPoint: .leading,
-                                        endPoint: .trailing
-                                    )
-                                )
+                                .fill(CuteTheme.accentDeep)
                         }
                 }
                 .padding(.horizontal)
                 if let searchMessage {
                     Text(searchMessage)
-                        .font(.system(.caption, design: .rounded))
+                        .font(.system(.caption, design: .default).weight(.medium))
                         .foregroundStyle(CuteTheme.textSecondary)
                 }
             }
             .padding(.bottom, 10)
         }
         .frame(height: 320)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: 24, style: .continuous))
         .padding(.horizontal, 16)
         .padding(.top, 8)
     }
 
     private var formSection: some View {
         Form {
-            Section("Details") {
+            Section("DETAILS") {
                 TextField("Name (optional)", text: $name)
-                    .font(.system(.body, design: .rounded))
+                    .font(.system(.body, design: .default).weight(.medium))
                 VStack(alignment: .leading, spacing: 8) {
                     Text("Geofence radius: \(Int(radius)) m")
-                        .font(.system(.subheadline, design: .rounded).weight(.medium))
+                        .font(.system(.subheadline, design: .default).weight(.semibold))
                         .foregroundStyle(CuteTheme.textPrimary)
                     Slider(value: $radius, in: radiusRange, step: 10)
                         .tint(CuteTheme.accentDeep)
                 }
             }
             Section {
-                Text("Drag the map to place the pin at your workplace. The geofence is centered on the pin.")
-                    .font(.system(.footnote, design: .rounded))
+                Text("Drag the map to place the pin. The geofence is centered on the pin.")
+                    .font(.system(.footnote, design: .default))
                     .foregroundStyle(CuteTheme.textSecondary)
             }
         }
