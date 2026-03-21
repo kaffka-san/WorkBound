@@ -6,6 +6,12 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		092BC7EF2F6F0F0C00D210DC /* WorkBoundShared in Frameworks */ = {isa = PBXBuildFile; productRef = 09E140022F6F0A0000E140BE /* WorkBoundShared */; };
+		092BC7F02F6F0F0C00D210DC /* WorkBoundShared in Frameworks */ = {isa = PBXBuildFile; productRef = 09E140022F6F0A0000E140BE /* WorkBoundShared */; };
+		09E140112F6F0A0000E140BE /* WorkBoundWidgetExtension.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 09E140092F6F0A0000E140BE /* WorkBoundWidgetExtension.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		094595252F6F099700E140BE /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -21,12 +27,34 @@
 			remoteGlobalIDString = 094595162F6F098F00E140BE;
 			remoteInfo = WorkBound;
 		};
+		09E140132F6F0A0000E140BE /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = 0945950F2F6F098F00E140BE /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 09E140072F6F0A0000E140BE;
+			remoteInfo = WorkBoundWidgetExtension;
+		};
 /* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		09E140102F6F0A0000E140BE /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				09E140112F6F0A0000E140BE /* WorkBoundWidgetExtension.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
 		094595172F6F098F00E140BE /* WorkBound.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = WorkBound.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		094595242F6F099700E140BE /* WorkBoundTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WorkBoundTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		0945952E2F6F099700E140BE /* WorkBoundUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = WorkBoundUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		09E140092F6F0A0000E140BE /* WorkBoundWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = WorkBoundWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedRootGroup section */
@@ -45,6 +73,11 @@
 			path = WorkBoundUITests;
 			sourceTree = "<group>";
 		};
+		09E1400E2F6F0A0000E140BE /* WorkBoundWidget */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = WorkBoundWidget;
+			sourceTree = "<group>";
+		};
 /* End PBXFileSystemSynchronizedRootGroup section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -52,6 +85,7 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				092BC7EF2F6F0F0C00D210DC /* WorkBoundShared in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -69,6 +103,14 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		09E1400C2F6F0A0000E140BE /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				092BC7F02F6F0F0C00D210DC /* WorkBoundShared in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXFrameworksBuildPhase section */
 
 /* Begin PBXGroup section */
@@ -76,6 +118,7 @@
 			isa = PBXGroup;
 			children = (
 				094595192F6F098F00E140BE /* WorkBound */,
+				09E1400E2F6F0A0000E140BE /* WorkBoundWidget */,
 				094595272F6F099700E140BE /* WorkBoundTests */,
 				094595312F6F099700E140BE /* WorkBoundUITests */,
 				094595182F6F098F00E140BE /* Products */,
@@ -86,6 +129,7 @@
 			isa = PBXGroup;
 			children = (
 				094595172F6F098F00E140BE /* WorkBound.app */,
+				09E140092F6F0A0000E140BE /* WorkBoundWidgetExtension.appex */,
 				094595242F6F099700E140BE /* WorkBoundTests.xctest */,
 				0945952E2F6F099700E140BE /* WorkBoundUITests.xctest */,
 			);
@@ -102,16 +146,19 @@
 				094595132F6F098F00E140BE /* Sources */,
 				094595142F6F098F00E140BE /* Frameworks */,
 				094595152F6F098F00E140BE /* Resources */,
+				09E140102F6F0A0000E140BE /* Embed Foundation Extensions */,
 			);
 			buildRules = (
 			);
 			dependencies = (
+				09E140122F6F0A0000E140BE /* PBXTargetDependency */,
 			);
 			fileSystemSynchronizedGroups = (
 				094595192F6F098F00E140BE /* WorkBound */,
 			);
 			name = WorkBound;
 			packageProductDependencies = (
+				09E140022F6F0A0000E140BE /* WorkBoundShared */,
 			);
 			productName = WorkBound;
 			productReference = 094595172F6F098F00E140BE /* WorkBound.app */;
@@ -163,6 +210,29 @@
 			productReference = 0945952E2F6F099700E140BE /* WorkBoundUITests.xctest */;
 			productType = "com.apple.product-type.bundle.ui-testing";
 		};
+		09E140072F6F0A0000E140BE /* WorkBoundWidgetExtension */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 09E1400A2F6F0A0000E140BE /* Build configuration list for PBXNativeTarget "WorkBoundWidgetExtension" */;
+			buildPhases = (
+				09E1400B2F6F0A0000E140BE /* Sources */,
+				09E1400C2F6F0A0000E140BE /* Frameworks */,
+				09E1400D2F6F0A0000E140BE /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				09E1400E2F6F0A0000E140BE /* WorkBoundWidget */,
+			);
+			name = WorkBoundWidgetExtension;
+			packageProductDependencies = (
+				09E140022F6F0A0000E140BE /* WorkBoundShared */,
+			);
+			productName = WorkBoundWidgetExtension;
+			productReference = 09E140092F6F0A0000E140BE /* WorkBoundWidgetExtension.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
 /* End PBXNativeTarget section */
 
 /* Begin PBXProject section */
@@ -184,6 +254,9 @@
 						CreatedOnToolsVersion = 16.4;
 						TestTargetID = 094595162F6F098F00E140BE;
 					};
+					09E140072F6F0A0000E140BE = {
+						CreatedOnToolsVersion = 16.4;
+					};
 				};
 			};
 			buildConfigurationList = 094595122F6F098F00E140BE /* Build configuration list for PBXProject "WorkBound" */;
@@ -195,12 +268,16 @@
 			);
 			mainGroup = 0945950E2F6F098F00E140BE;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				09E140012F6F0A0000E140BE /* XCLocalSwiftPackageReference "WorkBoundShared" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 094595182F6F098F00E140BE /* Products */;
 			projectDirPath = "";
 			projectRoot = "";
 			targets = (
 				094595162F6F098F00E140BE /* WorkBound */,
+				09E140072F6F0A0000E140BE /* WorkBoundWidgetExtension */,
 				094595232F6F099700E140BE /* WorkBoundTests */,
 				0945952D2F6F099700E140BE /* WorkBoundUITests */,
 			);
@@ -223,6 +300,13 @@
 			runOnlyForDeploymentPostprocessing = 0;
 		};
 		0945952C2F6F099700E140BE /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		09E1400D2F6F0A0000E140BE /* Resources */ = {
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
@@ -253,6 +337,13 @@
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
+		09E1400B2F6F0A0000E140BE /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
 /* End PBXSourcesBuildPhase section */
 
 /* Begin PBXTargetDependency section */
@@ -265,6 +356,11 @@
 			isa = PBXTargetDependency;
 			target = 094595162F6F098F00E140BE /* WorkBound */;
 			targetProxy = 0945952F2F6F099700E140BE /* PBXContainerItemProxy */;
+		};
+		09E140122F6F0A0000E140BE /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 09E140072F6F0A0000E140BE /* WorkBoundWidgetExtension */;
+			targetProxy = 09E140132F6F0A0000E140BE /* PBXContainerItemProxy */;
 		};
 /* End PBXTargetDependency section */
 
@@ -395,11 +491,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WorkBound/WorkBound.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RNQNWA79SV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "WorkBound uses your location in the background to detect when you enter your workplace geofence.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "WorkBound uses your location in the background to detect when you enter your workplace geofence.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "WorkBound needs your location to detect when you arrive at your workplace and start your work timer.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -423,11 +524,16 @@
 			buildSettings = {
 				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CODE_SIGN_ENTITLEMENTS = WorkBound/WorkBound.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_TEAM = RNQNWA79SV;
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_KEY_NSLocationAlwaysAndWhenInUseUsageDescription = "WorkBound uses your location in the background to detect when you enter your workplace geofence.";
+				INFOPLIST_KEY_NSLocationAlwaysUsageDescription = "WorkBound uses your location in the background to detect when you enter your workplace geofence.";
+				INFOPLIST_KEY_NSLocationWhenInUseUsageDescription = "WorkBound needs your location to detect when you arrive at your workplace and start your work timer.";
+				INFOPLIST_KEY_NSSupportsLiveActivities = YES;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -518,6 +624,58 @@
 			};
 			name = Release;
 		};
+		09E140142F6F0A0000E140BE /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = WorkBoundWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RNQNWA79SV;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "WorkBoundWidgetExtension-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = kaffka.com.WorkBound.WorkBoundWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		09E140152F6F0A0000E140BE /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				APPLICATION_EXTENSION_API_ONLY = YES;
+				CODE_SIGN_ENTITLEMENTS = WorkBoundWidgetExtension.entitlements;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = RNQNWA79SV;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = "WorkBoundWidgetExtension-Info.plist";
+				IPHONEOS_DEPLOYMENT_TARGET = 18.5;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@executable_path/../../Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = kaffka.com.WorkBound.WorkBoundWidget;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SKIP_INSTALL = YES;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
 /* End XCBuildConfiguration section */
 
 /* Begin XCConfigurationList section */
@@ -557,7 +715,31 @@
 			defaultConfigurationIsVisible = 0;
 			defaultConfigurationName = Release;
 		};
+		09E1400A2F6F0A0000E140BE /* Build configuration list for PBXNativeTarget "WorkBoundWidgetExtension" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				09E140142F6F0A0000E140BE /* Debug */,
+				09E140152F6F0A0000E140BE /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
 /* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		09E140012F6F0A0000E140BE /* XCLocalSwiftPackageReference "WorkBoundShared" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = WorkBoundShared;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		09E140022F6F0A0000E140BE /* WorkBoundShared */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 09E140012F6F0A0000E140BE /* XCLocalSwiftPackageReference "WorkBoundShared" */;
+			productName = WorkBoundShared;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 0945950F2F6F098F00E140BE /* Project object */;
 }
