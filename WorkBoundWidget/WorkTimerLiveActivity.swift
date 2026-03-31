@@ -3,7 +3,7 @@ import SwiftUI
 import WidgetKit
 import WorkBoundShared
 
-/// TASK TIMER style: solid black panels, white type, violet accents — readable on Liquid Glass.
+/// Lilac live activity — compact Dynamic Island stays narrow; lock screen matches app palette.
 struct WorkTimerLiveActivity: Widget {
     var body: some WidgetConfiguration {
         ActivityConfiguration(for: WorkTimerAttributes.self) { context in
@@ -11,97 +11,107 @@ struct WorkTimerLiveActivity: Widget {
         } dynamicIsland: { context in
             DynamicIsland {
                 DynamicIslandExpandedRegion(.leading) {
-                    VStack(alignment: .leading, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 4) {
                         Text("WORKBOUND")
-                            .font(.system(size: 11, weight: .heavy, design: .default))
-                            .tracking(1.5)
-                            .foregroundStyle(WorkBoundAppearance.liveOnBlackMuted)
+                            .font(.system(size: 10, weight: .heavy, design: .default))
+                            .tracking(1.2)
+                            .foregroundStyle(WorkBoundAppearance.liveActivityMutedText)
                         Text(context.state.isOvertime ? "OVERTIME" : "WORKDAY")
                             .font(.system(.subheadline, design: .default).weight(.heavy))
-                            .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                            .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
                     }
-                    .padding(12)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .leading)
-                    .background(blackChip)
+                    .background(lilacChip)
                 }
                 DynamicIslandExpandedRegion(.trailing) {
-                    VStack(alignment: .trailing, spacing: 4) {
+                    VStack(alignment: .trailing, spacing: 2) {
                         Text("LEAVE")
-                            .font(.system(size: 10, weight: .heavy, design: .default))
-                            .foregroundStyle(WorkBoundAppearance.liveOnBlackMuted)
+                            .font(.system(size: 9, weight: .heavy, design: .default))
+                            .foregroundStyle(WorkBoundAppearance.liveActivityMutedText)
                         Text(context.state.endDate, style: .time)
                             .font(.system(.title3, design: .default).weight(.heavy))
-                            .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                            .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
                     }
-                    .padding(12)
+                    .padding(.horizontal, 10)
+                    .padding(.vertical, 8)
                     .frame(maxWidth: .infinity, alignment: .trailing)
-                    .background(blackChip)
+                    .background(lilacChip)
                 }
                 DynamicIslandExpandedRegion(.bottom) {
                     if context.state.isOvertime {
                         Text("PAST GOAL")
-                            .font(.system(.title2, design: .default).weight(.heavy))
+                            .font(.system(.title3, design: .default).weight(.heavy))
                             .foregroundStyle(WorkBoundAppearance.liveOvertimeText)
-                            .padding(.vertical, 14)
+                            .padding(.vertical, 10)
                             .frame(maxWidth: .infinity)
-                            .background(blackChip)
+                            .background(lilacChip)
                     } else {
                         Text(context.state.endDate, style: .timer)
-                            .font(.system(size: 38, weight: .heavy, design: .default))
-                            .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                            .font(.system(size: 40, weight: .black, design: .default))
+                            .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
                             .monospacedDigit()
                             .lineLimit(1)
-                            .minimumScaleFactor(0.35)
-                            .padding(.vertical, 12)
-                            .padding(.horizontal, 16)
+                            .minimumScaleFactor(0.3)
+                            .padding(.vertical, 10)
+                            .padding(.horizontal, 12)
                             .frame(maxWidth: .infinity)
-                            .background(blackChip)
+                            .background(lilacChip)
                     }
                 }
             } compactLeading: {
-                Text("WB")
-                    .font(.system(size: 11, weight: .heavy, design: .default))
-                    .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
-                    .padding(.horizontal, 8)
-                    .padding(.vertical, 5)
-                    .background(Capsule().fill(WorkBoundAppearance.liveBackground))
+                Image(systemName: "timer")
+                    .font(.system(size: 11, weight: .bold))
+                    .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
+                    .frame(width: 22, height: 22)
+                    .background(Capsule().fill(WorkBoundAppearance.liveActivityBackground.opacity(0.55)))
             } compactTrailing: {
                 Group {
                     if context.state.isOvertime {
                         Text("OT")
-                            .font(.system(size: 12, weight: .heavy, design: .default))
+                            .font(.system(size: 11, weight: .heavy, design: .default))
                             .foregroundStyle(WorkBoundAppearance.liveOvertimeText)
                     } else {
                         Text(context.state.endDate, style: .timer)
-                            .font(.system(size: 12, weight: .heavy, design: .default))
+                            .font(.system(size: 11, weight: .black, design: .default))
                             .monospacedDigit()
-                            .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                            .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
                     }
                 }
-                .padding(.horizontal, 10)
-                .padding(.vertical, 5)
-                .background(Capsule().fill(WorkBoundAppearance.liveBackground))
+                .padding(.horizontal, 6)
+                .padding(.vertical, 3)
+                .background(Capsule().fill(WorkBoundAppearance.liveActivityBackground.opacity(0.55)))
             } minimal: {
                 Circle()
                     .fill(WorkBoundAppearance.purpleAccent)
-                    .frame(width: 8, height: 8)
+                    .frame(width: 7, height: 7)
             }
         }
     }
 
-    private var blackChip: some View {
-        RoundedRectangle(cornerRadius: 16, style: .continuous)
-            .fill(WorkBoundAppearance.liveBackground)
+    private var lilacChip: some View {
+        RoundedRectangle(cornerRadius: 14, style: .continuous)
+            .fill(
+                LinearGradient(
+                    colors: [
+                        WorkBoundAppearance.liveActivityBackgroundSecondary.opacity(0.95),
+                        WorkBoundAppearance.liveActivityBackground.opacity(0.98)
+                    ],
+                    startPoint: .topLeading,
+                    endPoint: .bottomTrailing
+                )
+            )
     }
 
     @ViewBuilder
     private func lockScreenView(context: ActivityViewContext<WorkTimerAttributes>) -> some View {
-        VStack(alignment: .leading, spacing: 14) {
+        VStack(alignment: .leading, spacing: 12) {
             HStack {
                 Text("WORKBOUND")
-                    .font(.system(size: 12, weight: .heavy, design: .default))
-                    .tracking(2)
-                    .foregroundStyle(WorkBoundAppearance.liveOnBlackMuted)
+                    .font(.system(size: 11, weight: .heavy, design: .default))
+                    .tracking(1.6)
+                    .foregroundStyle(WorkBoundAppearance.liveActivityMutedText)
                 Spacer()
             }
 
@@ -110,50 +120,49 @@ struct WorkTimerLiveActivity: Widget {
                     .font(.system(.caption, design: .default).weight(.heavy))
                     .foregroundStyle(WorkBoundAppearance.liveOvertimeText)
                 Text("Past your planned end")
-                    .font(.system(.title2, design: .default).weight(.heavy))
-                    .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                    .font(.system(.title2, design: .default).weight(.black))
+                    .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
             } else {
                 Text("TIME LEFT")
-                    .font(.system(size: 11, weight: .heavy, design: .default))
-                    .foregroundStyle(WorkBoundAppearance.liveOnBlackMuted)
+                    .font(.system(size: 10, weight: .heavy, design: .default))
+                    .foregroundStyle(WorkBoundAppearance.liveActivityMutedText)
                 Text(context.state.endDate, style: .timer)
-                    .font(.system(size: 44, weight: .heavy, design: .default))
-                    .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                    .font(.system(size: 52, weight: .black, design: .default))
+                    .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
                     .monospacedDigit()
-                    .minimumScaleFactor(0.4)
+                    .minimumScaleFactor(0.35)
                     .lineLimit(1)
             }
 
             HStack {
                 Text("END")
-                    .font(.system(size: 10, weight: .heavy, design: .default))
-                    .foregroundStyle(WorkBoundAppearance.liveOnBlackMuted)
+                    .font(.system(size: 9, weight: .heavy, design: .default))
+                    .foregroundStyle(WorkBoundAppearance.liveActivityMutedText)
                 Spacer()
                 Text(context.state.endDate, style: .time)
-                    .font(.system(.body, design: .default).weight(.heavy))
-                    .foregroundStyle(WorkBoundAppearance.liveOnBlackPrimary)
+                    .font(.system(.title3, design: .default).weight(.black))
+                    .foregroundStyle(WorkBoundAppearance.liveActivityPrimaryText)
             }
             .padding(.top, 4)
-
-            HStack(alignment: .bottom, spacing: 6) {
-                ForEach(0..<5, id: \.self) { i in
-                    let h: CGFloat = [0.4, 0.7, 0.5, 0.95, 0.55][i]
-                    RoundedRectangle(cornerRadius: 4, style: .continuous)
-                        .fill(i % 2 == 0 ? WorkBoundAppearance.purpleBarLight : WorkBoundAppearance.purpleBarDark)
-                        .frame(width: 14, height: 36 * h)
-                }
-            }
-            .padding(.top, 6)
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .fill(WorkBoundAppearance.liveBackground)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .fill(
+                    LinearGradient(
+                        colors: [
+                            WorkBoundAppearance.liveActivityBackgroundSecondary,
+                            WorkBoundAppearance.liveActivityBackground
+                        ],
+                        startPoint: .topLeading,
+                        endPoint: .bottomTrailing
+                    )
+                )
         }
         .overlay {
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
-                .stroke(WorkBoundAppearance.purpleAccent.opacity(0.35), lineWidth: 1)
+            RoundedRectangle(cornerRadius: 22, style: .continuous)
+                .stroke(WorkBoundAppearance.purpleAccent.opacity(0.4), lineWidth: 1)
         }
     }
 }

@@ -27,7 +27,6 @@ final class AppModel: ObservableObject {
             onSessionStarted: { session in
                 let settings = persistence.loadSettings()
                 notificationManager.rescheduleForActiveSession(session, settings: settings)
-                notificationManager.scheduleForSessionStartIfNeeded(session, settings: settings)
                 Task {
                     await liveActivity.startOrUpdate(
                         for: session,

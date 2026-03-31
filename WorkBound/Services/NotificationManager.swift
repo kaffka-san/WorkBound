@@ -33,21 +33,11 @@ final class NotificationManager: NSObject, ObservableObject {
         center.removePendingNotificationRequests(withIdentifiers: Self.allIdentifiers)
     }
 
-    func scheduleForSessionStartIfNeeded(_ session: WorkSession, settings: UserSettings) {
-        guard settings.notifyOnSessionStart else { return }
-        let content = UNMutableNotificationContent()
-        content.title = "Work session started"
-        content.body = "Your 8-hour workday timer is running."
-        content.sound = .default
-        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: 1, repeats: false)
-        let request = UNNotificationRequest(identifier: Self.idSessionStart, content: content, trigger: trigger)
-        center.add(request)
-    }
-
     func rescheduleForActiveSession(_ session: WorkSession, settings: UserSettings) {
         cancelAllSessionNotifications()
         let end = session.plannedEndDate
         let now = Date()
+        let hoursLabel = Self.formattedHours(settings.plannedWorkHours)
 
         if settings.notify30MinBefore {
             schedule(identifier: Self.id30m, at: end.addingTimeInterval(-30 * 60), title: "30 minutes left", body: "Time to wrap up soon.", ifAfter: now)
@@ -56,19 +46,31 @@ final class NotificationManager: NSObject, ObservableObject {
             schedule(identifier: Self.id10m, at: end.addingTimeInterval(-10 * 60), title: "10 minutes left", body: "Almost time to go.", ifAfter: now)
         }
         if settings.notifyAtEnd {
-            schedule(identifier: Self.idEnd, at: end, title: "8 hours complete", body: "Your planned workday has ended.", ifAfter: now)
+            schedule(
+                identifier: Self.idEnd,
+                at: end,
+                title: "Workday complete",
+                body: "Your planned \(hoursLabel) workday has ended.",
+                ifAfter: now
+            )
         }
         if settings.overtimeReminderEnabled {
-            scheduleOvertimeReminders(from: end, intervalMinutes: settings.overtimeReminderIntervalMinutes)
+            scheduleOvertimeReminders(from: end, intervalMinutes: settings.overtimeReminderIntervalMinutes, plannedHoursLabel: hoursLabel)
         }
     }
 
-    private func scheduleOvertimeReminders(from end: Date, intervalMinutes: Int) {
+    private func scheduleOvertimeReminders(from end: Date, intervalMinutes: Int, plannedHoursLabel: String) {
         let interval = TimeInterval(intervalMinutes * 60)
         for i in 1...48 {
             let fire = end.addingTimeInterval(TimeInterval(i) * interval)
             let id = "\(Self.idOvertimePrefix)\(i)"
-            schedule(identifier: id, at: fire, title: "Still at work", body: "You've passed your 8-hour goal.", ifAfter: Date())
+            schedule(
+                identifier: id,
+                at: fire,
+                title: "Still at work",
+                body: "You've passed your \(plannedHoursLabel) goal.",
+                ifAfter: Date()
+            )
         }
     }
 
@@ -84,13 +86,22 @@ final class NotificationManager: NSObject, ObservableObject {
         center.add(request)
     }
 
-    private static let idSessionStart = "workbound.notify.sessionStart"
+    private static func formattedHours(_ hours: Double) -> String {
+        let h = Int(hours)
+        let frac = hours - Double(h)
+        if frac < 0.01 {
+            return h == 1 ? "1-hour" : "\(h)-hour"
+        }
+        let s = String(format: "%.1f", hours)
+        return "\(s)-hour"
+    }
+
     private static let id30m = "workbound.notify.30m"
     private static let id10m = "workbound.notify.10m"
     private static let idEnd = "workbound.notify.end"
     private static let idOvertimePrefix = "workbound.notify.overtime."
     private static var allIdentifiers: [String] {
-        var ids = [idSessionStart, id30m, id10m, idEnd]
+        var ids = [id30m, id10m, idEnd]
         ids += (1...48).map { "\(idOvertimePrefix)\($0)" }
         return ids
     }

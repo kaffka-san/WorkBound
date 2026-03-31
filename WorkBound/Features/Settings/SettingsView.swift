@@ -28,6 +28,13 @@ struct SettingsView: View {
                                 .foregroundStyle(CuteTheme.overtime)
                         }
                     }
+                    Section("Workday") {
+                        Picker("Planned length", selection: $settings.plannedWorkHours) {
+                            ForEach(Self.workHourChoices, id: \.self) { hours in
+                                Text(Self.formatWorkHours(hours)).tag(hours)
+                            }
+                        }
+                    }
                     Section("Notifications") {
                         LabeledContent("Status") {
                             Text(notificationAuthLabel)
@@ -40,7 +47,6 @@ struct SettingsView: View {
                             }
                         }
                         .font(.system(.body, design: .default).weight(.semibold))
-                        Toggle("When session starts", isOn: $settings.notifyOnSessionStart)
                         Toggle("30 minutes before end", isOn: $settings.notify30MinBefore)
                         Toggle("10 minutes before end", isOn: $settings.notify10MinBefore)
                         Toggle("At end of workday", isOn: $settings.notifyAtEnd)
@@ -80,6 +86,16 @@ struct SettingsView: View {
             }
         }
         .tint(CuteTheme.accentDeep)
+    }
+
+    private static let workHourChoices: [Double] = Array(stride(from: 4.0, through: 12.0, by: 0.5))
+
+    private static func formatWorkHours(_ hours: Double) -> String {
+        let frac = hours.truncatingRemainder(dividingBy: 1)
+        if abs(frac) < 0.01 {
+            return "\(Int(hours)) hours"
+        }
+        return String(format: "%.1f hours", hours)
     }
 
     private var locationAuthLabel: String {

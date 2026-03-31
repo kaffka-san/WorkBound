@@ -32,4 +32,11 @@ public enum WorkBoundAppearance {
     public static let liveTextPrimary = Color.white
     public static let liveTextSecondary = Color(white: 0.65)
     public static let liveOvertimeText = Color(red: 1.0, green: 0.45, blue: 0.55)
+
+    // MARK: - Live Activity (lock screen + Dynamic Island — lilac)
+
+    public static let liveActivityBackground = lavenderDeep
+    public static let liveActivityBackgroundSecondary = lavender
+    public static let liveActivityPrimaryText = textOnLavender
+    public static let liveActivityMutedText = textMutedOnLavender
 }

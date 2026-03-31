@@ -10,6 +10,7 @@ struct HomeView: View {
 
     @State private var showWorkplaceSetup = false
     @State private var showSettings = false
+    @State private var showRestartTodaySheet = false
 
     var body: some View {
         NavigationStack {
@@ -21,7 +22,7 @@ struct HomeView: View {
                         statusLine
                         timerHero
                         controls
-                        weekProgressDecoration
+                        weekProgressCard
                         workplaceCard
                     }
                     .padding(.horizontal, 20)
@@ -56,6 +57,10 @@ struct HomeView: View {
             .sheet(isPresented: $showSettings) {
                 SettingsView()
                     .environmentObject(appModel)
+            }
+            .sheet(isPresented: $showRestartTodaySheet) {
+                RestartTodaySheet()
+                    .environmentObject(sessionManager)
             }
             .onAppear {
                 locationManager.requestWhenInUse()
@@ -198,31 +203,91 @@ struct HomeView: View {
             .rotationEffect(.degrees(-90))
     }
 
+    private var weekProgressCard: some View {
+        NavigationLink {
+            WeekWorkDetailView()
+        } label: {
+            weekProgressDecoration
+        }
+        .buttonStyle(.plain)
+    }
+
     private var weekProgressDecoration: some View {
-        let heights: [CGFloat] = [0.35, 0.55, 0.4, 0.9, 0.5, 0.65, 0.45]
-        return VStack(alignment: .leading, spacing: 12) {
-            Text("THIS WEEK")
-                .font(.system(.caption, design: .default).weight(.heavy))
-                .tracking(1.5)
-                .foregroundStyle(Color.white.opacity(0.9))
-            HStack(alignment: .bottom, spacing: 10) {
-                ForEach(0..<7, id: \.self) { i in
-                    RoundedRectangle(cornerRadius: 8, style: .continuous)
-                        .fill(i % 2 == 0 ? WorkBoundAppearance.purpleBarLight : WorkBoundAppearance.purpleBarDark)
-                        .frame(width: 18, height: 52 * heights[i])
-                        .overlay {
-                            RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                .stroke(Color.white.opacity(0.15), lineWidth: 1)
+        TimelineView(.periodic(from: .now, by: 30)) { timeline in
+            let days = WeekdayWorkCalendar.mondayThroughSunday(containing: timeline.date)
+            let goalSeconds = max(sessionManager.settings.plannedWorkHours * 3600, 1)
+            let maxBar: CGFloat = 56
+
+            VStack(alignment: .leading, spacing: 14) {
+                HStack(alignment: .top) {
+                    VStack(alignment: .leading, spacing: 4) {
+                        Text("WORK THIS WEEK")
+                            .font(.system(.caption, design: .default).weight(.heavy))
+                            .tracking(1.5)
+                            .foregroundStyle(Color.white.opacity(0.95))
+                        Text("Each bar is time logged that day vs your planned daily goal.")
+                            .font(.system(.caption2, design: .default).weight(.medium))
+                            .foregroundStyle(Color.white.opacity(0.65))
+                            .fixedSize(horizontal: false, vertical: true)
+                    }
+                    Spacer(minLength: 8)
+                    Image(systemName: "chevron.right")
+                        .font(.caption.weight(.bold))
+                        .foregroundStyle(Color.white.opacity(0.45))
+                }
+
+                HStack(alignment: .bottom, spacing: 8) {
+                    ForEach(days, id: \.date) { item in
+                        let key = WeekdayWorkCalendar.dayKey(for: item.date)
+                        let secs = sessionManager.secondsWorked(onDayKey: key, asOf: timeline.date)
+                        let hasTime = secs > 0.5
+                        let fillRatio = min(max(secs / goalSeconds, 0), 1.35) / 1.35
+                        let barH = hasTime ? max(10, CGFloat(fillRatio) * maxBar) : 6
+
+                        VStack(spacing: 8) {
+                            ZStack(alignment: .bottom) {
+                                Capsule()
+                                    .fill(Color.white.opacity(0.1))
+                                    .frame(width: 11, height: maxBar)
+
+                                Group {
+                                    if hasTime {
+                                        Capsule()
+                                            .fill(
+                                                LinearGradient(
+                                                    colors: [
+                                                        Color.white.opacity(0.55),
+                                                        WorkBoundAppearance.purpleBarLight,
+                                                        WorkBoundAppearance.purpleAccent
+                                                    ],
+                                                    startPoint: .top,
+                                                    endPoint: .bottom
+                                                )
+                                            )
+                                            .shadow(color: WorkBoundAppearance.purpleAccent.opacity(0.4), radius: 4, y: 0)
+                                    } else {
+                                        Capsule()
+                                            .fill(Color.white.opacity(0.22))
+                                    }
+                                }
+                                .frame(width: 11, height: barH)
+                            }
+                            .frame(height: maxBar)
+
+                            Text(item.shortLabel)
+                                .font(.system(size: 10, weight: .heavy, design: .default))
+                                .foregroundStyle(Color.white.opacity(hasTime ? 0.75 : 0.45))
                         }
+                        .frame(maxWidth: .infinity)
+                    }
                 }
             }
-            .frame(maxWidth: .infinity)
-        }
-        .padding(18)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background {
-            RoundedRectangle(cornerRadius: 28, style: .continuous)
-                .fill(CuteTheme.accentDeep)
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background {
+                RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .fill(CuteTheme.accentDeep)
+            }
         }
     }
 
@@ -252,13 +317,11 @@ struct HomeView: View {
                     .buttonStyle(CutePrimaryButtonStyle())
 
                     Button {
-                        UIImpactFeedbackGenerator(style: .rigid).impactOccurred()
-                        sessionManager.resetSession()
+                        UIImpactFeedbackGenerator(style: .medium).impactOccurred()
+                        showRestartTodaySheet = true
                     } label: {
-                        Image(systemName: "arrow.counterclockwise")
-                            .font(.title3.weight(.bold))
+                        Label("Set today’s start time", systemImage: "clock.arrow.circlepath")
                             .frame(maxWidth: .infinity)
-                            .padding(.vertical, 18)
                     }
                     .buttonStyle(CuteSecondaryButtonStyle())
                 }
